@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxo — Gestão de Marketing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F4FF;
+  --surface:#FFFFFF;
+  --ink:#1B1230;
+  --muted:#7A7189;
+  --border:#ECE5FA;
+  --primary:#7C3AED;
+  --primary-2:#EC4899;
+  --grad-brand: linear-gradient(135deg,#7C3AED 0%, #C026D3 45%, #EC4899 75%, #FB923C 100%);
+  --grad-side: linear-gradient(165deg, #1B1230 0%, #33165F 55%, #5B1E8C 100%);
+  --yellow:#FACC15;
+  --success:#22C55E;
+  --success-bg:#ECFDF3;
+  --warning:#F59E0B;
+  --warning-bg:#FFFBEB;
+  --danger:#EF4444;
+  --danger-bg:#FEF2F2;
+  --info:#06B6D4;
+  --info-bg:#ECFEFF;
+  --ig: linear-gradient(135deg,#F58529,#DD2A7B,#8134AF);
+  --tt: linear-gradient(135deg,#25F4EE,#111111 55%,#FE2C55);
+  --fb:#1877F2;
+  --wa:#25D366;
+  --yt:#FF0000;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow: 0 10px 30px -8px rgba(88,28,135,0.12);
+  --shadow-sm: 0 4px 12px -4px rgba(88,28,135,0.10);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:'Sora',sans-serif;margin:0;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button{font-family:'Inter',sans-serif;cursor:pointer;}
+a{color:inherit;}
+::selection{background:var(--primary-2);color:#fff;}
+:focus-visible{outline:3px solid var(--primary-2);outline-offset:2px;border-radius:6px;}
+
+#app{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+#sidebar{
+  width:258px;flex-shrink:0;background:var(--grad-side);color:#fff;
+  padding:22px 16px;display:flex;flex-direction:column;gap:6px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;z-index:50;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 22px;}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;background:var(--grad-brand);
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  box-shadow:0 6px 16px -4px rgba(236,72,153,0.6);
+}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:-0.02em;}
+.brand-sub{font-size:11px;color:#C9BEE8;font-weight:500;margin-top:-2px;}
+.nav-section-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#A896D6;padding:14px 12px 6px;font-weight:600;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;
+  background:none;border:none;color:#E4DBFA;font-size:14.5px;font-weight:600;
+  text-align:left;transition:background .15s, transform .15s;width:100%;
+}
+.nav-item:hover{background:rgba(255,255,255,0.08);}
+.nav-item.active{background:var(--grad-brand);color:#fff;box-shadow:0 6px 18px -6px rgba(236,72,153,0.55);}
+.nav-icon{font-size:17px;width:22px;text-align:center;}
+.sidebar-footer{margin-top:auto;padding:14px 12px;border-top:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;gap:10px;}
+.sidebar-user-avatar{width:34px;height:34px;border-radius:50%;background:var(--grad-brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+.sidebar-user-name{font-size:13px;font-weight:700;}
+.sidebar-user-role{font-size:11px;color:#B7AAD9;}
+
+/* TOPBAR */
+#main-col{flex:1;min-width:0;display:flex;flex-direction:column;}
+#topbar{
+  position:sticky;top:0;z-index:40;background:rgba(247,244,255,0.85);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;gap:16px;
+}
+#hamburger{display:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;width:38px;height:38px;font-size:18px;align-items:center;justify-content:center;}
+#topbar-title{font-size:22px;font-weight:800;letter-spacing:-0.01em;flex-shrink:0;}
+#topbar-search{
+  flex:1;max-width:360px;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:9px 14px;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-left:8px;
+}
+#topbar-search input{border:none;outline:none;background:none;font-size:13.5px;width:100%;color:var(--ink);}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:14px;}
+.icon-btn{width:38px;height:38px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;position:relative;}
+.icon-btn .dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--primary-2);border:2px solid var(--bg);}
+.topbar-avatar{width:38px;height:38px;border-radius:50%;background:var(--grad-brand);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;}
+
+#content{padding:28px;max-width:1280px;width:100%;margin:0 auto;animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){#content{animation:none;}*{animation-duration:0.001ms !important;transition-duration:0.001ms !important;}}
+
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;gap:20px;flex-wrap:wrap;}
+.page-title{font-size:15px;color:var(--muted);font-weight:600;}
+.page-desc{margin-top:4px;font-size:13.5px;color:var(--muted);max-width:520px;}
+.momentum-wrap{min-width:220px;}
+.momentum-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;justify-content:space-between;}
+.momentum{height:8px;border-radius:99px;background:var(--border);overflow:hidden;width:220px;}
+.momentum-fill{height:100%;border-radius:99px;background:var(--grad-brand);background-size:200% 100%;animation:shimmer 3s linear infinite;}
+@keyframes shimmer{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}
+
+/* GRID / CARDS */
+.grid{display:grid;gap:18px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-span2{grid-column:span 2;}
+@media (max-width:1080px){.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:680px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr;}.grid-span2{grid-column:span 1;}}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);}
+.card-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.card-title .muted-count{font-size:12px;color:var(--muted);font-weight:600;margin-left:auto;}
+
+.stat-card{position:relative;overflow:hidden;}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.stat-icon{font-size:20px;}
+.stat-value{font-family:'Sora',sans-serif;font-size:30px;font-weight:800;letter-spacing:-0.02em;}
+.stat-label{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:600;}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;}
+.pill.up{background:var(--success-bg);color:#15803D;}
+.pill.down{background:var(--danger-bg);color:#B91C1C;}
+.pill.flat{background:var(--info-bg);color:#0E7490;}
+.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:5px;}
+.badge.pendente{background:var(--warning-bg);color:#92400E;}
+.badge.andamento{background:var(--info-bg);color:#0E7490;}
+.badge.concluido{background:var(--success-bg);color:#15803D;}
+.badge.atrasado{background:var(--danger-bg);color:#B91C1C;}
+
+.task-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.task-row:last-child{border-bottom:none;}
+.task-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.task-title{font-size:13.5px;font-weight:600;flex:1;}
+.task-meta{font-size:12px;color:var(--muted);}
+
+.ring text.ring-label{font-family:'Sora',sans-serif;font-weight:800;font-size:15px;fill:var(--ink);}
+
+/* TABS */
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);padding:5px;border-radius:12px;width:fit-content;margin-bottom:18px;flex-wrap:wrap;}
+.tab{padding:8px 16px;border-radius:9px;border:none;background:none;font-size:13px;font-weight:700;color:var(--muted);}
+.tab.active{background:var(--grad-brand);color:#fff;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:10px 12px;border-bottom:2px solid var(--border);font-weight:700;}
+td{padding:12px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+.priority-alta{color:#B91C1C;font-weight:700;}
+.priority-media{color:#92400E;font-weight:700;}
+.priority-baixa{color:#0E7490;font-weight:700;}
+
+/* BUTTONS / INPUTS */
+.btn{padding:9px 16px;border-radius:11px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;}
+.btn-primary{background:var(--grad-brand);color:#fff;border:none;box-shadow:0 6px 16px -6px rgba(236,72,153,0.55);}
+.btn-ghost{background:none;border:none;color:var(--primary);}
+.input,select.input{padding:9px 12px;border-radius:10px;border:1px solid var(--border);font-size:13px;background:var(--surface);color:var(--ink);width:100%;font-family:'Inter',sans-serif;}
+.field-label{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;display:block;}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px;}
+.inline-form{background:#FBF9FF;border:1px dashed var(--border);border-radius:var(--radius-sm);padding:16px;margin-top:14px;}
+
+/* PROGRESS BAR (goal) */
+.goalbar-label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:6px;}
+.goalbar{height:10px;border-radius:99px;background:var(--border);overflow:hidden;}
+.goalbar-fill{height:100%;border-radius:99px;}
+
+/* KANBAN (ideias) */
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;overflow-x:auto;}
+@media (max-width:1200px){.kanban{grid-template-columns:repeat(5,220px);}}
+.kcol{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;min-width:0;}
+.kcol-head{font-size:12.5px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.kcard{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:8px;font-weight:600;line-height:1.4;}
+
+/* FILES */
+.file-card{display:flex;flex-direction:column;gap:10px;}
+.file-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;}
+.file-name{font-size:13px;font-weight:700;}
+.file-meta{font-size:11.5px;color:var(--muted);}
+
+/* TEAM */
+.team-card{display:flex;flex-direction:column;gap:12px;}
+.team-top{display:flex;align-items:center;gap:12px;}
+.team-avatar{width:44px;height:44px;border-radius:50%;background:var(--grad-brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.spark{display:flex;align-items:flex-end;gap:3px;height:34px;}
+.spark div{flex:1;background:var(--primary);border-radius:3px;opacity:.85;}
+.leaderboard-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--border);}
+.leaderboard-row:last-child{border-bottom:none;}
+.rank{width:26px;font-family:'Sora',sans-serif;font-weight:800;color:var(--muted);}
+
+/* CHARTS */
+.barchart{display:flex;align-items:flex-end;gap:10px;height:150px;}
+.barchart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.barchart .bar{width:100%;border-radius:8px 8px 3px 3px;min-height:4px;}
+.barchart .bar-val{font-size:11px;font-weight:700;color:var(--muted);}
+.barchart .bar-lbl{font-size:11px;color:var(--muted);font-weight:600;margin-top:4px;}
+
+.toggle{width:42px;height:24px;border-radius:99px;background:var(--border);position:relative;border:none;flex-shrink:0;transition:background .2s;}
+.toggle.on{background:var(--grad-brand);}
+.toggle-knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,0.3);}
+.toggle.on .toggle-knob{left:21px;}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+
+.hashtag{display:inline-flex;padding:5px 11px;background:var(--info-bg);color:#0E7490;border-radius:99px;font-size:12px;font-weight:700;margin:3px;}
+
+#toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);z-index:200;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none;}
+#toast.show{opacity:1;transform:none;}
+
+.empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:13px;}
+
+#overlay{position:fixed;inset:0;background:rgba(20,10,40,0.5);z-index:45;opacity:0;pointer-events:none;transition:opacity .2s;}
+#overlay.show{opacity:1;pointer-events:auto;}
+
+@media (max-width:960px){
+  #sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,0.3);}
+  #sidebar.open{transform:translateX(0);}
+  #hamburger{display:flex;}
+  #topbar-search{display:none;}
+}
+@media (max-width:520px){
+  #content{padding:16px;}
+  #topbar{padding:12px 16px;}
+  .page-header{flex-direction:column;align-items:flex-start;}
+  .momentum{width:100%;}
+  .momentum-wrap{width:100%;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar"></aside>
+  <div id="main-col">
+    <header id="topbar"></header>
+    <main id="content"></main>
+  </div>
+</div>
+<div id="overlay" onclick="closeDrawer()"></div>
+<div id="toast"></div>
+
+<script>
+/* ============ DADOS (mock, em memória) ============ */
+const NAV = [
+  {key:'dashboard', icon:'📊', label:'Dashboard'},
+  {key:'objetivos', icon:'🎯', label:'Objetivos'},
+  {key:'planner', icon:'📅', label:'Planner Diário'},
+  {key:'instagram', icon:'📱', label:'Instagram'},
+  {key:'tiktok', icon:'🎵', label:'TikTok'},
+  {key:'facebook', icon:'📘', label:'Facebook'},
+  {key:'whatsapp', icon:'💬', label:'WhatsApp'},
+  {key:'youtube', icon:'▶️', label:'YouTube'},
+  {key:'ideias', icon:'💡', label:'Banco de Ideias'},
+  {key:'arquivos', icon:'📁', label:'Arquivos'},
+  {key:'equipe', icon:'👥', label:'Equipe'},
+  {key:'relatorios', icon:'📈', label:'Relatórios'},
+  {key:'config', icon:'⚙️', label:'Configurações'},
+];
+
+const state = {
+  current:'dashboard',
+  user:{name:'Marina Costa', role:'Gestora de Marketing', initials:'MC'},
+  momentum:{dashboard:78, objetivos:64, planner:71, instagram:82, tiktok:59, facebook:66, whatsapp:74, youtube:55, ideias:88, arquivos:90, equipe:76, relatorios:69, config:100},
+  kpis:{tasksPending:14, tasksDone:37, monthlyGoals:{done:3,total:6}, weeklyGoals:{done:5,total:8}},
+  deadlines:[
+    {title:'Entregar roteiro do vídeo institucional', date:'03/07', tag:'YouTube', color:'var(--yt)'},
+    {title:'Aprovar artes da campanha de julho', date:'04/07', tag:'Arquivos', color:'var(--primary)'},
+    {title:'Reunião de alinhamento com a equipe', date:'05/07', tag:'Equipe', color:'var(--info)'},
+    {title:'Publicar carrossel sobre bastidores', date:'06/07', tag:'Instagram', color:'#DD2A7B'},
+    {title:'Follow-up com leads da campanha', date:'07/07', tag:'WhatsApp', color:'var(--wa)'},
+  ],
+  feed:[
+    {done:false, title:'Gravar 3 reels da campanha de julho', tag:'Instagram', color:'#DD2A7B'},
+    {done:false, title:'Responder comentários e DMs pendentes', tag:'Instagram', color:'#DD2A7B'},
+    {done:true, title:'Editar vídeo "Bastidores do escritório"', tag:'YouTube', color:'var(--yt)'},
+    {done:false, title:'Programar posts da semana no Facebook', tag:'Facebook', color:'var(--fb)'},
+    {done:true, title:'Enviar proposta para 5 leads novos', tag:'WhatsApp', color:'var(--wa)'},
+    {done:false, title:'Mapear 5 tendências do TikTok', tag:'TikTok', color:'#FE2C55'},
+  ],
+  objetivos:{
+    mensal:[
+      {objetivo:'Aumentar engajamento no Instagram em 20%', responsavel:'Marina Costa', prazo:'31/07/2026', status:'Em andamento', obs:'Foco em Reels e Stories interativos'},
+      {objetivo:'Publicar 12 vídeos novos no YouTube', responsavel:'Diego Alves', prazo:'31/07/2026', status:'Pendente', obs:'Roteiros ainda em produção'},
+      {objetivo:'Fechar 40 conversões via WhatsApp', responsavel:'Bia Ferreira', prazo:'31/07/2026', status:'Em andamento', obs:'Campanha de follow-up ativa'},
+      {objetivo:'Reorganizar biblioteca de arquivos da equipe', responsavel:'Marina Costa', prazo:'15/07/2026', status:'Concluído', obs:'Pastas por rede social criadas'},
+    ],
+    trimestral:[
+      {meta:'Lançar novo produto digital (curso)', etapas:'Pesquisa → Produção → Pré-lançamento → Lançamento', percentual:45},
+      {meta:'Dobrar visualizações no TikTok', etapas:'Testar formatos → Repetir vencedores → Escalar', percentual:62},
+      {meta:'Estruturar time de atendimento no WhatsApp', etapas:'Contratar → Treinar → Automatizar', percentual:80},
+    ],
+    anual:[
+      {resultado:'Dobrar a base de seguidores em todas as redes', indicadores:'Seguidores totais, taxa de crescimento mensal'},
+      {resultado:'Aumentar faturamento via redes sociais em 35%', indicadores:'Conversões, ticket médio, ROI de campanhas'},
+      {resultado:'Consolidar equipe de conteúdo com 6 pessoas', indicadores:'Taxa de conclusão de tarefas, retenção do time'},
+    ]
+  },
+  planner:[
+    {data:'01/07/2026', alta:'Gravar reels da campanha de julho', media:'Responder DMs e comentários', baixa:'Organizar biblioteca de arquivos', horario:'09:00', responsavel:'Marina Costa', status:'Em andamento'},
+    {data:'01/07/2026', alta:'Reunião de pauta com o time', media:'Revisar roteiro do YouTube', baixa:'Pesquisar hashtags do TikTok', horario:'14:00', responsavel:'Diego Alves', status:'Pendente'},
+    {data:'02/07/2026', alta:'Editar vídeo institucional', media:'Programar posts do Facebook', baixa:'Atualizar planilha de metas', horario:'10:30', responsavel:'Diego Alves', status:'Pendente'},
+    {data:'02/07/2026', alta:'Follow-up com leads quentes', media:'Atualizar CRM de conversas', baixa:'Organizar grupos do Facebook', horario:'16:00', responsavel:'Bia Ferreira', status:'Concluído'},
+  ],
+  social:{
+    instagram:{
+      postsPlanned:12, postsDone:7, reelsPlanned:8, reelsDone:5, storiesPlanned:20, storiesDone:14,
+      metaSeguidores:{atual:24500, meta:30000}, metaEngajamento:{atual:4.2, meta:6},
+      plannerDiario:[
+        {data:'01/07', formato:'Reels', tema:'Bastidores da produção', horario:'12:00', status:'Concluído'},
+        {data:'02/07', formato:'Carrossel', tema:'5 dicas de marketing', horario:'18:00', status:'Pendente'},
+        {data:'03/07', formato:'Stories', tema:'Enquete sobre novo produto', horario:'10:00', status:'Pendente'},
+      ]
+    },
+    tiktok:{
+      videos:[
+        {titulo:'Resposta a comentário viral', data:'02/07', status:'Programado'},
+        {titulo:'Trend de transição com produto', data:'03/07', status:'Roteiro pronto'},
+        {titulo:'Bastidores em 15 segundos', data:'04/07', status:'Pendente'},
+      ],
+      tendencias:['Áudio "voz mais grave"', 'Transição com corte seco', 'POV de bastidores', 'Storytime em 3 partes'],
+      hashtags:['#marketingdigital', '#bastidores', '#empreendedorismo', '#conteudodigital', '#viral'],
+      metaViews:{atual:120000, meta:200000}
+    },
+    facebook:{
+      conteudo:[
+        {titulo:'Artigo: tendências de marketing 2026', data:'02/07', status:'Programado'},
+        {titulo:'Vídeo depoimento de cliente', data:'04/07', status:'Pendente'},
+      ],
+      grupos:['Empreendedores Digitais BR', 'Marketing na Prática', 'Gestores de Redes Sociais'],
+      anuncios:[
+        {nome:'Campanha Julho — Conversão', status:'Ativo', alcance:'12.400'},
+        {nome:'Remarketing carrinho abandonado', status:'Pausado', alcance:'3.200'},
+      ],
+      metaAlcance:{atual:18000, meta:25000}
+    },
+    whatsapp:{
+      contatos:[
+        {nome:'Camila Rocha', status:'Aguardando resposta', ultimo:'Ontem'},
+        {nome:'João Pedro Silva', status:'Follow-up agendado', ultimo:'Hoje'},
+        {nome:'Fernanda Lima', status:'Convertido', ultimo:'2 dias atrás'},
+        {nome:'Rafael Souza', status:'Sem resposta', ultimo:'5 dias atrás'},
+      ],
+      atendimento:[
+        {nome:'Ana Beatriz', assunto:'Dúvida sobre plano anual', prioridade:'alta'},
+        {nome:'Marcos Vinícius', assunto:'Problema no acesso', prioridade:'media'},
+      ],
+      metaConversoes:{atual:32, meta:50}
+    },
+    youtube:{
+      roteiros:5, gravados:3, editados:2, publicados:1,
+      metaInscritos:{atual:8600, meta:10000}, metaHoras:{atual:1200, meta:2000}
+    }
+  },
+  ideias:{
+    videos:['Reagir a comentários polêmicos', 'Dia na vida de um gestor de tráfego', 'Erros comuns em campanhas'],
+    posts:['Antes e depois de um cliente', 'Bastidores da equipe', 'Enquete: qual rede vocês mais usam?'],
+    tendencias:['Áudio em alta no Reels', 'Formato "3 coisas que aprendi"', 'Vídeos em preto e branco'],
+    ganchos:['"Ninguém te conta isso sobre..."', '"Cancelei tudo até resolver isso"', '"O erro que quase quebrou meu negócio"'],
+    roteiros:['Roteiro: lançamento do curso', 'Roteiro: série sobre bastidores']
+  },
+  arquivos:[
+    {nome:'Logo_Fluxo_2026.png', tipo:'Logos', tamanho:'1.2 MB', data:'28/06'},
+    {nome:'Arte_Post_Institucional.psd', tipo:'Artes', tamanho:'34 MB', data:'27/06'},
+    {nome:'Video_Institucional_v3.mp4', tipo:'Vídeos', tamanho:'220 MB', data:'25/06'},
+    {nome:'Briefing_Campanha_Julho.docx', tipo:'Briefings', tamanho:'340 KB', data:'24/06'},
+    {nome:'Contrato_Fornecedor.pdf', tipo:'Documentos', tamanho:'890 KB', data:'22/06'},
+    {nome:'Arte_Stories_Promo.png', tipo:'Artes', tamanho:'4.1 MB', data:'20/06'},
+  ],
+  equipe:[
+    {nome:'Marina Costa', funcao:'Gestora de Marketing', tarefas:14, taxa:92, pontos:1280, semana:[70,85,90,88,95]},
+    {nome:'Diego Alves', funcao:'Editor de Vídeo', tarefas:11, taxa:81, pontos:960, semana:[60,72,80,75,88]},
+    {nome:'Bia Ferreira', funcao:'Atendimento & CRM', tarefas:9, taxa:88, pontos:1040, semana:[80,78,85,90,92]},
+    {nome:'Rafael Souza', funcao:'Social Media', tarefas:16, taxa:75, pontos:870, semana:[65,60,70,72,78]},
+    {nome:'Ana Beatriz', funcao:'Designer', tarefas:8, taxa:95, pontos:1120, semana:[90,88,92,95,97]},
+  ],
+  config:{notif_email:true, notif_push:false, notif_semanal:true, tema:'Vibrante'}
+};
+
+/* ============ HELPERS ============ */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function initials(name){ return name.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase(); }
+function progressRing(percent, color, size, stroke){
+  size = size||72; stroke = stroke||8;
+  const r = (size-stroke)/2, c = 2*Math.PI*r, off = c - (Math.min(percent,100)/100)*c;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="ring">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--border)" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 ${size/2} ${size/2})"/>
+    <text x="50%" y="50%" text-anchor="middle" dy="0.35em" class="ring-label">${percent}%</text>
+  </svg>`;
+}
+function goalBar(atual, meta, color, unidade){
+  unidade = unidade || '';
+  const pct = Math.min(100, Math.round((atual/meta)*100));
+  return `<div>
+    <div class="goalbar-label"><span>${atual.toLocaleString('pt-BR')}${unidade} de ${meta.toLocaleString('pt-BR')}${unidade}</span><span>${pct}%</span></div>
+    <div class="goalbar"><div class="goalbar-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+function statCard(icon, label, value, delta, deltaType){
+  return `<div class="card stat-card">
+    <div class="stat-top"><span class="stat-icon">${icon}</span><span class="pill ${deltaType}">${delta}</span></div>
+    <div class="stat-value">${value}</div>
+    <div class="stat-label">${label}</div>
+  </div>`;
+}
+function badge(status){
+  const map = {'Pendente':'pendente','Em andamento':'andamento','Concluído':'concluido','Atrasado':'atrasado','Programado':'andamento','Roteiro pronto':'andamento','Ativo':'concluido','Pausado':'pendente','Convertido':'concluido','Aguardando resposta':'pendente','Follow-up agendado':'andamento','Sem resposta':'atrasado'};
+  const cls = map[status] || 'pendente';
+  return `<span class="badge ${cls}">${status}</span>`;
+}
+function pageHeader(desc){
+  const key = state.current;
+  const nav = NAV.find(n=>n.key===key);
+  const m = state.momentum[key];
+  return `<div class="page-header">
+    <div>
+      <div class="page-title">${nav.icon} ${nav.label}</div>
+      <div class="page-desc">${desc}</div>
+    </div>
+    <div class="momentum-wrap">
+      <div class="momentum-label"><span>Momentum da semana</span><span>${m}%</span></div>
+      <div class="momentum"><div class="momentum-fill" style="width:${m}%"></div></div>
+    </div>
+  </div>`;
+}
+function sparkline(values, color){
+  const max = Math.max(...values,1);
+  return `<div class="spark">${values.map(v=>`<div style="height:${Math.max(8,(v/max)*100)}%;background:${color}"></div>`).join('')}</div>`;
+}
+function barChart(data){ // data: [{label,value,max,color}]
+  return `<div class="barchart">${data.map(d=>{
+    const pct = Math.max(4, Math.round((d.value/d.max)*100));
+    return `<div class="bar-col">
+      <div class="bar-val">${d.value}</div>
+      <div class="bar" style="height:${pct}%;background:${d.color}"></div>
+      <div class="bar-lbl">${d.label}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ============ SIDEBAR & TOPBAR ============ */
+function renderSidebar(){
+  document.getElementById('sidebar').innerHTML = `
+    <div class="brand">
+      <div class="brand-mark">⚡</div>
+      <div><div class="brand-name">Fluxo</div><div class="brand-sub">Gestão de marketing</div></div>
+    </div>
+    <div class="nav-section-label">Menu</div>
+    ${NAV.map(n=>`<button class="nav-item ${n.key===state.current?'active':''}" onclick="navigate('${n.key}')">
+      <span class="nav-icon">${n.icon}</span><span>${n.label}</span>
+    </button>`).join('')}
+    <div class="sidebar-footer">
+      <div class="sidebar-user-avatar">${state.user.initials}</div>
+      <div><div class="sidebar-user-name">${state.user.name}</div><div class="sidebar-user-role">${state.user.role}</div></div>
+    </div>
+  `;
+}
+function renderTopbar(){
+  const nav = NAV.find(n=>n.key===state.current);
+  document.getElementById('topbar').innerHTML = `
+    <button id="hamburger" onclick="openDrawer()">☰</button>
+    <div id="topbar-title">${nav.label}</div>
+    <div id="topbar-search">🔎 <input placeholder="Buscar tarefas, ideias, arquivos..." /></div>
+    <div class="topbar-right">
+      <button class="icon-btn">🔔<span class="dot"></span></button>
+      <button class="icon-btn">✉️</button>
+      <div class="topbar-avatar">${state.user.initials}</div>
+    </div>
+  `;
+}
+function openDrawer(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('show'); }
+function closeDrawer(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+function navigate(key){ state.current = key; closeDrawer(); render(); window.scrollTo({top:0,behavior:'instant'}); }
+
+/* ============ PÁGINAS ============ */
+function pageDashboard(){
+  const k = state.kpis;
+  return pageHeader('Uma visão geral rápida de tarefas, metas e prazos para você começar o dia.') + `
+  <div class="grid grid-4">
+    ${statCard('✅','Tarefas concluídas', k.tasksDone, '+12%','up')}
+    ${statCard('🕓','Tarefas pendentes', k.tasksPending, '-3%','down')}
+    ${statCard('🎯','Metas do mês', k.monthlyGoals.done+'/'+k.monthlyGoals.total, Math.round(k.monthlyGoals.done/k.monthlyGoals.total*100)+'%','flat')}
+    ${statCard('📌','Metas da semana', k.weeklyGoals.done+'/'+k.weeklyGoals.total, Math.round(k.weeklyGoals.done/k.weeklyGoals.total*100)+'%','flat')}
+  </div>
+
+  <div class="grid grid-3" style="margin-top:18px;align-items:start;">
+    <div class="card grid-span2">
+      <div class="card-title">📋 Tarefas de hoje <span class="muted-count">${state.feed.length} no total</span></div>
+      ${state.feed.map(f=>`<div class="task-row">
+        <span class="task-dot" style="background:${f.color}"></span>
+        <span class="task-title" style="${f.done?'text-decoration:line-through;color:var(--muted)':''}">${f.title}</span>
+        <span class="task-meta">${f.tag}</span>
+        ${badge(f.done?'Concluído':'Pendente')}
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">⏳ Próximos prazos</div>
+      ${state.deadlines.slice(0,5).map(d=>`<div class="task-row">
+        <span class="task-dot" style="background:${d.color}"></span>
+        <span class="task-title">${d.title}</span>
+      </div><div class="task-meta" style="margin:-6px 0 8px 21px;">${d.date} · ${d.tag}</div>`).join('')}
+    </div>
+  </div>
+
+  <div class="grid grid-3" style="margin-top:18px;">
+    <div class="card" style="text-align:center;">
+      <div class="card-title" style="justify-content:center;">Engajamento Instagram</div>
+      ${progressRing(70,'#DD2A7B')}
+      <div class="stat-label" style="margin-top:8px;">4.2% de 6% de meta</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div class="card-title" style="justify-content:center;">Meta de inscritos YouTube</div>
+      ${progressRing(86,'var(--yt)')}
+      <div class="stat-label" style="margin-top:8px;">8.6k de 10k inscritos</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div class="card-title" style="justify-content:center;">Conversões WhatsApp</div>
+      ${progressRing(64,'var(--wa)')}
+      <div class="stat-label" style="margin-top:8px;">32 de 50 conversões</div>
+    </div>
+  </div>`;
+}
+
+function pageObjetivos(){
+  const tab = state.__objTab || 'mensal';
+  let body = '';
+  if(tab==='mensal'){
+    body = `<div class="table-wrap"><table><thead><tr><th>Objetivo</th><th>Responsável</th><th>Prazo</th><th>Status</th><th>Observações</th></tr></thead><tbody>
+      ${state.objetivos.mensal.map(o=>`<tr><td>${o.objetivo}</td><td>${o.responsavel}</td><td class="mono">${o.prazo}</td><td>${badge(o.status)}</td><td style="color:var(--muted)">${o.obs}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="inline-form">
+      <div class="field-label">Adicionar objetivo mensal</div>
+      <div class="form-row">
+        <input class="input" id="objM_obj" placeholder="Objetivo" />
+        <input class="input" id="objM_resp" placeholder="Responsável" />
+        <input class="input" id="objM_prazo" placeholder="Prazo (dd/mm/aaaa)" />
+        <select class="input" id="objM_status"><option>Pendente</option><option>Em andamento</option><option>Concluído</option></select>
+      </div>
+      <input class="input" id="objM_obs" placeholder="Observações" style="margin-bottom:10px;" />
+      <button class="btn btn-primary" onclick="addObjetivoMensal()">+ Adicionar objetivo</button>
+    </div>`;
+  } else if(tab==='trimestral'){
+    body = `<div class="grid grid-3">${state.objetivos.trimestral.map(o=>`
+      <div class="card">
+        <div class="card-title">🎯 ${o.meta}</div>
+        <div class="stat-label" style="margin-bottom:12px;">${o.etapas}</div>
+        ${goalBar(o.percentual,100,'var(--primary)','%')}
+      </div>`).join('')}</div>`;
+  } else {
+    body = `<div class="grid grid-3">${state.objetivos.anual.map(o=>`
+      <div class="card">
+        <div class="card-title">🏁 Resultado esperado</div>
+        <p style="font-size:13.5px;font-weight:600;margin:0 0 10px;">${o.resultado}</p>
+        <div class="field-label">Indicadores de sucesso</div>
+        <p style="font-size:13px;color:var(--muted);margin:4px 0 0;">${o.indicadores}</p>
+      </div>`).join('')}</div>`;
+  }
+  return pageHeader('Planeje objetivos de curto, médio e longo prazo em um só lugar.') +
+    `<div class="tabs">
+      <button class="tab ${tab==='mensal'?'active':''}" onclick="setObjTab('mensal')">Mensais</button>
+      <button class="tab ${tab==='trimestral'?'active':''}" onclick="setObjTab('trimestral')">Trimestrais</button>
+      <button class="tab ${tab==='anual'?'active':''}" onclick="setObjTab('anual')">Anuais</button>
+    </div>` + body;
+}
+function setObjTab(t){ state.__objTab = t; render(); }
+function addObjetivoMensal(){
+  const obj = document.getElementById('objM_obj').value.trim();
+  const resp = document.getElementById('objM_resp').value.trim();
+  const prazo = document.getElementById('objM_prazo').value.trim();
+  const status = document.getElementById('objM_status').value;
+  const obs = document.getElementById('objM_obs').value.trim();
+  if(!obj || !resp){ toast('Preencha ao menos objetivo e responsável'); return; }
+  state.objetivos.mensal.push({objetivo:obj, responsavel:resp, prazo:prazo||'—', status, obs:obs||'—'});
+  toast('Objetivo adicionado!');
+  render();
+}
+
+function pagePlanner(){
+  const view = state.__plannerView || 'lista';
+  let body;
+  if(view==='lista'){
+    body = `<div class="table-wrap"><table><thead><tr><th>Data</th><th>Prioridade alta</th><th>Prioridade média</th><th>Prioridade baixa</th><th>Horário</th><th>Responsável</th><th>Status</th></tr></thead><tbody>
+      ${state.planner.map(p=>`<tr>
+        <td class="mono">${p.data}</td>
+        <td class="priority-alta">${p.alta}</td>
+        <td class="priority-media">${p.media}</td>
+        <td class="priority-baixa">${p.baixa}</td>
+        <td class="mono">${p.horario}</td>
+        <td>${p.responsavel}</td>
+        <td>${badge(p.status)}</td>
+      </tr>`).join('')}
+    </tbody></table></div>
+    <div class="inline-form">
+      <div class="field-label">Adicionar item ao planner diário</div>
+      <div class="form-row">
+        <input class="input" id="pl_data" placeholder="Data (dd/mm/aaaa)" />
+        <input class="input" id="pl_horario" placeholder="Horário" />
+        <input class="input" id="pl_resp" placeholder="Responsável" />
+        <select class="input" id="pl_status"><option>Pendente</option><option>Em andamento</option><option>Concluído</option></select>
+      </div>
+      <div class="form-row">
+        <input class="input" id="pl_alta" placeholder="Prioridade alta" />
+        <input class="input" id="pl_media" placeholder="Prioridade média" />
+        <input class="input" id="pl_baixa" placeholder="Prioridade baixa" />
+      </div>
+      <button class="btn btn-primary" onclick="addPlanner()">+ Adicionar ao planner</button>
+    </div>`;
+  } else {
+    // visão mensal / calendário simples
+    const diasDoMes = 31;
+    const eventosPorDia = {1:['Reels','Reunião'],2:['Edição'],3:['Prazo YT'],5:['Publicação'],10:['Follow-up'],15:['Reunião'],22:['Publicação'],28:['Prazo']};
+    let cells = '';
+    for(let d=1; d<=diasDoMes; d++){
+      const evs = eventosPorDia[d];
+      cells += `<div style="border:1px solid var(--border);border-radius:10px;padding:8px;min-height:64px;background:${evs?'#FBF6FF':'var(--surface)'}">
+        <div style="font-size:11px;font-weight:800;color:var(--muted);">${d}</div>
+        ${evs?evs.map(e=>`<div style="font-size:10.5px;background:var(--grad-brand);color:#fff;border-radius:6px;padding:2px 5px;margin-top:3px;font-weight:700;">${e}</div>`).join(''):''}
+      </div>`;
+    }
+    body = `<div class="card"><div class="card-title">📅 Julho 2026</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">${cells}</div>
+    </div>`;
+  }
+  return pageHeader('Organize as tarefas do dia por prioridade, horário e responsável.') +
+    `<div class="tabs">
+      <button class="tab ${view==='lista'?'active':''}" onclick="setPlannerView('lista')">Lista diária</button>
+      <button class="tab ${view==='mensal'?'active':''}" onclick="setPlannerView('mensal')">Calendário mensal</button>
+    </div>` + body;
+}
+function setPlannerView(v){ state.__plannerView = v; render(); }
+function addPlanner(){
+  const data = document.getElementById('pl_data').value.trim();
+  const horario = document.getElementById('pl_horario').value.trim();
+  const resp = document.getElementById('pl_resp').value.trim();
+  const status = document.getElementById('pl_status').value;
+  const alta = document.getElementById('pl_alta').value.trim();
+  const media = document.getElementById('pl_media').value.trim();
+  const baixa = document.getElementById('pl_baixa').value.trim();
+  if(!data || !resp){ toast('Preencha ao menos a data e o responsável'); return; }
+  state.planner.push({data, alta:alta||'—', media:media||'—', baixa:baixa||'—', horario:horario||'—', responsavel:resp, status});
+  toast('Tarefa adicionada ao planner!');
+  render();
+}
+
+function pageInstagram(){
+  const s = state.social.instagram;
+  return pageHeader('Planeje posts, reels e stories, e acompanhe suas metas de crescimento.') + `
+  <div class="grid grid-4">
+    ${statCard('🖼️','Posts planejados', s.postsDone+'/'+s.postsPlanned, Math.round(s.postsDone/s.postsPlanned*100)+'%','flat')}
+    ${statCard('🎬','Reels planejados', s.reelsDone+'/'+s.reelsPlanned, Math.round(s.reelsDone/s.reelsPlanned*100)+'%','flat')}
+    ${statCard('⭐','Stories planejados', s.storiesDone+'/'+s.storiesPlanned, Math.round(s.storiesDone/s.storiesPlanned*100)+'%','flat')}
+    ${statCard('📈','Engajamento atual', s.metaEngajamento.atual+'%','+0.4pp','up')}
+  </div>
+  <div class="grid grid-2" style="margin-top:18px;">
+    <div class="card"><div class="card-title">👥 Meta de seguidores</div>${goalBar(s.metaSeguidores.atual, s.metaSeguidores.meta, '#DD2A7B')}</div>
+    <div class="card"><div class="card-title">💬 Meta de engajamento</div>${goalBar(s.metaEngajamento.atual, s.metaEngajamento.meta, '#8134AF','%')}</div>
+  </div>
+  <div class="card" style="margin-top:18px;">
+    <div class="card-title">🗓️ Planner diário do Instagram</div>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Formato</th><th>Tema</th><th>Horário</th><th>Status</th></tr></thead><tbody>
+      ${s.plannerDiario.map(p=>`<tr><td class="mono">${p.data}</td><td>${p.formato}</td><td>${p.tema}</td><td class="mono">${p.horario}</td><td>${badge(p.status)}</td></tr>`).join('')}
+    </tbody></table></div>
+  </div>`;
+}
+
+function pageTiktok(){
+  const s = state.social.tiktok;
+  return pageHeader('Acompanhe vídeos programados, tendências e hashtags em alta.') + `
+  <div class="grid grid-2">
+    ${statCard('🎥','Vídeos programados', s.videos.length, 'ativo','flat')}
+    ${statCard('👁️','Meta de visualizações', s.metaViews.atual.toLocaleString('pt-BR'), Math.round(s.metaViews.atual/s.metaViews.meta*100)+'%','up')}
+  </div>
+  <div class="grid grid-2" style="margin-top:18px;align-items:start;">
+    <div class="card">
+      <div class="card-title">🎥 Vídeos programados</div>
+      ${s.videos.map(v=>`<div class="task-row"><span class="task-dot" style="background:#FE2C55"></span><span class="task-title">${v.titulo}</span><span class="task-meta mono">${v.data}</span>${badge(v.status)}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">🔥 Tendências para explorar</div>
+      ${s.tendencias.map(t=>`<div class="task-row"><span class="task-dot" style="background:#25F4EE"></span><span class="task-title">${t}</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px;">
+    <div class="card-title">🏷️ Hashtags em uso</div>
+    ${s.hashtags.map(h=>`<span class="hashtag">${h}</span>`).join('')}
+  </div>
+  <div class="card" style="margin-top:18px;"><div class="card-title">👁️ Meta de visualizações</div>${goalBar(s.metaViews.atual, s.metaViews.meta, '#FE2C55')}</div>`;
+}
+
+function pageFacebook(){
+  const s = state.social.facebook;
+  return pageHeader('Gerencie conteúdo programado, grupos e anúncios ativos.') + `
+  <div class="grid grid-2" style="align-items:start;">
+    <div class="card">
+      <div class="card-title">📰 Conteúdo programado</div>
+      ${s.conteudo.map(c=>`<div class="task-row"><span class="task-dot" style="background:var(--fb)"></span><span class="task-title">${c.titulo}</span><span class="task-meta mono">${c.data}</span>${badge(c.status)}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">👥 Grupos ativos</div>
+      ${s.grupos.map(g=>`<div class="task-row"><span class="task-dot" style="background:var(--fb)"></span><span class="task-title">${g}</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px;">
+    <div class="card-title">📢 Anúncios</div>
+    <div class="table-wrap"><table><thead><tr><th>Campanha</th><th>Status</th><th>Alcance</th></tr></thead><tbody>
+    ${s.anuncios.map(a=>`<tr><td>${a.nome}</td><td>${badge(a.status)}</td><td class="mono">${a.alcance}</td></tr>`).join('')}
+    </tbody></table></div>
+  </div>
+  <div class="card" style="margin-top:18px;"><div class="card-title">📊 Meta de alcance</div>${goalBar(s.metaAlcance.atual, s.metaAlcance.meta, 'var(--fb)')}</div>`;
+}
+
+function pageWhatsapp(){
+  const s = state.social.whatsapp;
+  return pageHeader('Acompanhe contatos, follow-ups e atendimentos em andamento.') + `
+  <div class="grid grid-2" style="align-items:start;">
+    <div class="card">
+      <div class="card-title">📇 Lista de contatos / follow-up</div>
+      ${s.contatos.map(c=>`<div class="task-row"><span class="task-dot" style="background:var(--wa)"></span><span class="task-title">${c.nome}</span><span class="task-meta">${c.ultimo}</span>${badge(c.status)}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">🎧 Atendimento em aberto</div>
+      ${s.atendimento.map(a=>`<div class="task-row"><span class="task-dot" style="background:var(--wa)"></span><span class="task-title">${a.nome} — ${a.assunto}</span><span class="priority-${a.prioridade}">${a.prioridade}</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px;"><div class="card-title">✅ Meta de conversões</div>${goalBar(s.metaConversoes.atual, s.metaConversoes.meta, 'var(--wa)')}</div>`;
+}
+
+function pageYoutube(){
+  const s = state.social.youtube;
+  return pageHeader('Acompanhe o funil de produção de vídeos e suas metas do canal.') + `
+  <div class="grid grid-4">
+    ${statCard('📝','Roteiros', s.roteiros, 'em produção','flat')}
+    ${statCard('🎥','Gravados', s.gravados, 'ok','flat')}
+    ${statCard('✂️','Editados', s.editados, 'em edição','flat')}
+    ${statCard('🚀','Publicados', s.publicados, 'ao vivo','up')}
+  </div>
+  <div class="card" style="margin-top:18px;">
+    <div class="card-title">🔁 Funil de produção</div>
+    ${barChart([
+      {label:'Roteiros', value:s.roteiros, max:6, color:'var(--yt)'},
+      {label:'Gravados', value:s.gravados, max:6, color:'#FF6B6B'},
+      {label:'Editados', value:s.editados, max:6, color:'#FF9E9E'},
+      {label:'Publicados', value:s.publicados, max:6, color:'#FFC9C9'},
+    ])}
+  </div>
+  <div class="grid grid-2" style="margin-top:18px;">
+    <div class="card"><div class="card-title">👥 Meta de inscritos</div>${goalBar(s.metaInscritos.atual, s.metaInscritos.meta, 'var(--yt)')}</div>
+    <div class="card"><div class="card-title">⏱️ Meta de horas assistidas</div>${goalBar(s.metaHoras.atual, s.metaHoras.meta, '#FF6B6B','h')}</div>
+  </div>`;
+}
+
+function pageIdeias(){
+  const cols = [
+    {key:'videos', icon:'🎬', label:'Ideias de vídeos'},
+    {key:'posts', icon:'🖼️', label:'Ideias de posts'},
+    {key:'tendencias', icon:'🔥', label:'Tendências'},
+    {key:'ganchos', icon:'🪝', label:'Ganchos virais'},
+    {key:'roteiros', icon:'📜', label:'Roteiros futuros'},
+  ];
+  return pageHeader('Registre ideias, tendências e ganchos antes que eles escapem.') + `
+  <div class="inline-form" style="margin-bottom:18px;">
+    <div class="field-label">Adicionar nova ideia</div>
+    <div class="form-row" style="grid-template-columns:2fr 1fr auto;">
+      <input class="input" id="idea_text" placeholder="Descreva a ideia..." />
+      <select class="input" id="idea_col">${cols.map(c=>`<option value="${c.key}">${c.label}</option>`).join('')}</select>
+      <button class="btn btn-primary" onclick="addIdeia()">+ Adicionar</button>
+    </div>
+  </div>
+  <div class="kanban">
+    ${cols.map(c=>`<div class="kcol">
+      <div class="kcol-head"><span>${c.icon} ${c.label}</span><span class="muted-count">${state.ideias[c.key].length}</span></div>
+      ${state.ideias[c.key].map(i=>`<div class="kcard">${i}</div>`).join('') || `<div class="empty">Sem ideias ainda</div>`}
+    </div>`).join('')}
+  </div>`;
+}
+function addIdeia(){
+  const text = document.getElementById('idea_text').value.trim();
+  const col = document.getElementById('idea_col').value;
+  if(!text){ toast('Escreva a ideia antes de adicionar'); return; }
+  state.ideias[col].unshift(text);
+  toast('Ideia adicionada ao banco!');
+  render();
+}
+
+function pageArquivos(){
+  const filtro = state.__fileFilter || 'Todos';
+  const cats = ['Todos','Artes','Logos','Vídeos','Documentos','Briefings'];
+  const iconMap = {Artes:{icon:'🎨',color:'#F3E8FF'}, Logos:{icon:'🏷️',color:'#FFF7E0'}, 'Vídeos':{icon:'🎬',color:'#FFE8E8'}, Documentos:{icon:'📄',color:'#E8F4FF'}, Briefings:{icon:'📋',color:'#E8FFF0'}};
+  const files = filtro==='Todos' ? state.arquivos : state.arquivos.filter(f=>f.tipo===filtro);
+  return pageHeader('Todas as artes, vídeos, documentos e briefings da equipe em um só lugar.') +
+    `<div class="tabs">${cats.map(c=>`<button class="tab ${filtro===c?'active':''}" onclick="setFileFilter('${c}')">${c}</button>`).join('')}</div>
+    <div class="grid grid-3">
+      ${files.map(f=>{const m=iconMap[f.tipo];return `<div class="card file-card">
+        <div class="file-icon" style="background:${m.color}">${m.icon}</div>
+        <div><div class="file-name">${f.nome}</div><div class="file-meta">${f.tipo} · ${f.tamanho} · ${f.data}</div></div>
+      </div>`}).join('') || '<div class="empty">Nenhum arquivo nessa categoria</div>'}
+    </div>
+    <div style="margin-top:18px;"><button class="btn btn-primary">📤 Enviar novo arquivo</button></div>`;
+}
+function setFileFilter(f){ state.__fileFilter = f; render(); }
+
+function pageEquipe(){
+  const ranked = [...state.equipe].sort((a,b)=>b.pontos-a.pontos);
+  const medals = ['🥇','🥈','🥉'];
+  return pageHeader('Veja tarefas, desempenho e a régua de pontos de cada pessoa do time.') + `
+  <div class="grid grid-3">
+    ${state.equipe.map(m=>`<div class="card team-card">
+      <div class="team-top">
+        <div class="team-avatar">${initials(m.nome)}</div>
+        <div><div style="font-weight:700;font-size:13.5px;">${m.nome}</div><div class="stat-label">${m.funcao}</div></div>
+      </div>
+      <div class="stat-label">Tarefas atribuídas: <b class="mono">${m.tarefas}</b></div>
+      <div class="goalbar-label"><span>Taxa de conclusão</span><span>${m.taxa}%</span></div>
+      <div class="goalbar"><div class="goalbar-fill" style="width:${m.taxa}%;background:var(--grad-brand)"></div></div>
+      <div class="stat-label" style="margin-top:2px;">Desempenho semanal</div>
+      ${sparkline(m.semana,'var(--primary-2)')}
+    </div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:18px;">
+    <div class="card-title">🏆 Ranking semanal (gamificação)</div>
+    ${ranked.map((m,i)=>`<div class="leaderboard-row">
+      <span class="rank">${medals[i]||('#'+(i+1))}</span>
+      <div class="team-avatar" style="width:34px;height:34px;font-size:12px;">${initials(m.nome)}</div>
+      <span style="flex:1;font-weight:700;font-size:13.5px;">${m.nome}</span>
+      <span class="mono" style="font-weight:700;">${m.pontos} pts</span>
+    </div>`).join('')}
+    <div class="stat-label" style="margin-top:12px;">🎯 Meta coletiva da semana: concluir 45 tarefas em equipe — <b>37 concluídas até agora</b></div>
+  </div>`;
+}
+
+function pageRelatorios(){
+  return pageHeader('Um raio-x da produtividade da equipe e da evolução das redes.') + `
+  <div class="grid grid-2" style="align-items:start;">
+    <div class="card">
+      <div class="card-title">✅ Tarefas concluídas x atrasadas (semana)</div>
+      ${barChart([
+        {label:'Seg', value:8, max:12, color:'var(--success)'},
+        {label:'Ter', value:10, max:12, color:'var(--success)'},
+        {label:'Qua', value:6, max:12, color:'var(--warning)'},
+        {label:'Qui', value:9, max:12, color:'var(--success)'},
+        {label:'Sex', value:4, max:12, color:'var(--danger)'},
+      ])}
+    </div>
+    <div class="card">
+      <div class="card-title">👥 Produtividade da equipe</div>
+      ${state.equipe.map(m=>`<div class="task-row"><span class="task-title">${m.nome}</span><span class="mono" style="font-weight:700;">${m.taxa}%</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="grid grid-2" style="margin-top:18px;">
+    <div class="card">
+      <div class="card-title">📈 Crescimento das redes (seguidores/mês)</div>
+      ${barChart([
+        {label:'Insta', value:24.5, max:30, color:'#DD2A7B'},
+        {label:'TikTok', value:12, max:30, color:'#FE2C55'},
+        {label:'FB', value:18, max:30, color:'var(--fb)'},
+        {label:'YT', value:8.6, max:30, color:'var(--yt)'},
+      ])}
+    </div>
+    <div class="card">
+      <div class="card-title">🎯 Evolução das metas mensais</div>
+      ${goalBar(3,6,'var(--primary)')}
+      <div style="height:10px;"></div>
+      ${goalBar(5,8,'var(--primary-2)')}
+    </div>
+  </div>`;
+}
+
+function pageConfig(){
+  const c = state.config;
+  return pageHeader('Ajuste notificações e preferências gerais da plataforma.') + `
+  <div class="grid grid-2" style="align-items:start;">
+    <div class="card">
+      <div class="card-title">👤 Perfil</div>
+      <div class="field-label">Nome</div>
+      <input class="input" value="${state.user.name}" style="margin-bottom:12px;" />
+      <div class="field-label">Função</div>
+      <input class="input" value="${state.user.role}" style="margin-bottom:12px;" />
+      <button class="btn btn-primary" onclick="toast('Perfil salvo!')">Salvar alterações</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🔔 Notificações</div>
+      <div class="settings-row"><span>Notificações por e-mail</span><button class="toggle ${c.notif_email?'on':''}" onclick="toggleConfig('notif_email')"><span class="toggle-knob"></span></button></div>
+      <div class="settings-row"><span>Notificações push</span><button class="toggle ${c.notif_push?'on':''}" onclick="toggleConfig('notif_push')"><span class="toggle-knob"></span></button></div>
+      <div class="settings-row"><span>Resumo semanal por e-mail</span><button class="toggle ${c.notif_semanal?'on':''}" onclick="toggleConfig('notif_semanal')"><span class="toggle-knob"></span></button></div>
+    </div>
+  </div>`;
+}
+function toggleConfig(key){ state.config[key] = !state.config[key]; render(); }
+
+const PAGES = {
+  dashboard: pageDashboard, objetivos: pageObjetivos, planner: pagePlanner,
+  instagram: pageInstagram, tiktok: pageTiktok, facebook: pageFacebook,
+  whatsapp: pageWhatsapp, youtube: pageYoutube, ideias: pageIdeias,
+  arquivos: pageArquivos, equipe: pageEquipe, relatorios: pageRelatorios, config: pageConfig
+};
+
+function render(){
+  renderSidebar();
+  renderTopbar();
+  document.getElementById('content').innerHTML = PAGES[state.current]();
+}
+render();
+</script>
+</body>
+</html>
